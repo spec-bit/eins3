@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages ni Ck Paldogs</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --accent: #7a9cbe;
+    --accent2: #a8c4dd;
+    --text: #d4dce8;
+    --muted: #5a6a7a;
+    --glow: rgba(122, 156, 190, 0.15);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Subtle particle bg */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 30%, rgba(60,90,130,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 70%, rgba(40,60,100,0.12) 0%, transparent 70%),
+      var(--bg);
+    z-index: 0;
+  }
+
+  /* Floating particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.25; }
+    90%  { opacity: 0.1; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    z-index: 10;
+    width: min(580px, 92vw);
+    padding: 56px 52px 44px;
+    border: 1px solid rgba(122,156,190,0.15);
+    border-radius: 4px;
+    background: rgba(19,22,30,0.85);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 0 80px rgba(0,0,0,0.6), 0 0 40px var(--glow);
+  }
+
+  /* Progress dots */
+  .progress {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 44px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.5s ease;
+    cursor: default;
+  }
+  .dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transform: scale(1.3);
+  }
+  .dot.visited {
+    background: rgba(122,156,190,0.35);
+  }
+
+  /* Message number */
+  .msg-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeSlideUp 0.7s ease 0.1s forwards;
+  }
+
+  /* Message text */
+  .msg-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--text);
+    min-height: 160px;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 0.25s forwards;
+  }
+  .msg-text em {
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  /* Divider */
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 36px 0;
+    opacity: 0;
+    animation: fadeIn 1s ease 0.5s forwards;
+  }
+
+  /* Sub-quote */
+  .msg-sub {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    line-height: 1.8;
+    min-height: 48px;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 0.45s forwards;
+  }
+
+  /* Buttons */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 48px;
+    gap: 12px;
+  }
+
+  .btn {
+    font-family: 'Lato', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 12px 24px;
+    border-radius: 2px;
+  }
+
+  .btn-back {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(90,106,122,0.3);
+  }
+  .btn-back:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--muted);
+    background: rgba(255,255,255,0.03);
+  }
+  .btn-back:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+  }
+
+  .btn-skip {
+    background: rgba(122,156,190,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(122,156,190,0.25);
+    margin-left: auto;
+  }
+  .btn-skip:hover {
+    background: rgba(122,156,190,0.18);
+    box-shadow: 0 0 20px rgba(122,156,190,0.15);
+    color: #fff;
+  }
+
+  /* End screen */
+  .end-screen {
+    display: none;
+    text-align: center;
+  }
+  .end-screen.visible { display: block; }
+  .end-icon {
+    font-size: 36px;
+    margin-bottom: 24px;
+    animation: pulseGlow 2.5s ease infinite;
+  }
+  .end-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    margin-bottom: 16px;
+    color: var(--text);
+    animation: fadeSlideUp 0.8s ease forwards;
+  }
+  .end-body {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    line-height: 1.9;
+    animation: fadeSlideUp 0.8s ease 0.2s both;
+  }
+  .btn-restart {
+    margin-top: 36px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid rgba(122,156,190,0.3);
+    padding: 12px 32px;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    border-radius: 2px;
+    transition: all 0.3s;
+    animation: fadeSlideUp 0.8s ease 0.4s both;
+  }
+  .btn-restart:hover {
+    background: rgba(122,156,190,0.1);
+    box-shadow: 0 0 24px rgba(122,156,190,0.15);
+  }
+
+  /* Message area transition */
+  .msg-area {
+    min-height: 280px;
+  }
+  .msg-area.exit {
+    animation: slideOut 0.4s ease forwards;
+  }
+  .msg-area.enter {
+    animation: slideIn 0.5s ease forwards;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes slideOut {
+    to { opacity: 0; transform: translateY(-20px); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { text-shadow: 0 0 10px rgba(122,156,190,0.4); }
+    50%       { text-shadow: 0 0 30px rgba(122,156,190,0.8); }
+  }
+
+  /* Counter */
+  .counter {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="particles" id="particles"></div>
+
+<div class="card">
+  <div class="progress" id="progress"></div>
+
+  <!-- Message view -->
+  <div id="messageView">
+    <div class="msg-area" id="msgArea">
+      <div class="msg-number" id="msgNumber">Message 01</div>
+      <div class="msg-text" id="msgText"></div>
+      <div class="divider"></div>
+      <div class="msg-sub" id="msgSub"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-back" id="btnBack" disabled>← Back</button>
+      <span class="counter" id="counter">1 / 10</span>
+      <button class="btn btn-skip" id="btnSkip">Skip →</button>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div class="end-screen" id="endScreen">
+    <div class="end-icon">✦</div>
+    <div class="end-title">You made it through.</div>
+    <div class="end-body">
+      These words were for you.<br>
+      Carry whatever felt true, and leave the rest behind.
+    </div>
+    <button class="btn-restart" id="btnRestart">Read again</button>
+  </div>
+</div>
+
+<script>
+const messages = [
+  {
+    text: "Some might say that those 2 to 3 years wasn't long enough.",
+    sub: ""
+  },
+  {
+    text: "Well i agree, bitin pero we once thought those 2 to 3 years would just pass like any other school days, but they ended up meaning more than we ever expected.",
+    sub:""
+  },
+  {
+    text: "What started as simple classmates slowly turned into people we trusted, laughed with, and never wanted to lose.",
+    sub: ""
+  },
+  {
+    text: "It never felt that important for me at first, but now every memory from those years feels heavier than we thought it would be.",
+    sub: ""
+  },
+  {
+    text: "We didn’t realize it back then, but those normal days were slowly becoming the moments we’d miss the most.",
+    sub: "Sarap ni orlando (paid partnership)"
+  },
+  {
+    text: "We might walk different paths now, but the memories we built will always connect us in some quiet way.",
+    sub: "Sorry sa ads guys"
+  },
+  {
+    text: "Even if we go our separate ways, the lessons, laughter, and struggles we shared will always stay a part of us",
+    sub: ""
+  },
+  {
+    text: "Even behind those class tampuhan, it just shows that we care about eachother.",
+    sub: ""
+  },
+  {
+    text: "Di naman mawawala yang panghihinayang men, pero ano magagawa",
+    sub: "Oks lang yan, bawi next game"
+  },
+  {
+    text: "Lezgo guys 🖕",
+    sub: "Sinipag lang, next time ulit 👋👋 "
+  }
+];
+
+let current = 0;
+let transitioning = false;
+
+const msgArea    = document.getElementById('msgArea');
+const msgNumber  = document.getElementById('msgNumber');
+const msgText    = document.getElementById('msgText');
+const msgSub     = document.getElementById('msgSub');
+const btnBack    = document.getElementById('btnBack');
+const btnSkip    = document.getElementById('btnSkip');
+const counter    = document.getElementById('counter');
+const progress   = document.getElementById('progress');
+const messageView= document.getElementById('messageView');
+const endScreen  = document.getElementById('endScreen');
+const btnRestart = document.getElementById('btnRestart');
+
+// Build dots
+messages.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  progress.appendChild(d);
+});
+
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.className = 'dot' + (i === current ? ' active' : i < current ? ' visited' : '');
+  });
+}
+
+function showMessage(idx, direction = 1) {
+  if (transitioning) return;
+  transitioning = true;
+
+  msgArea.style.animation = 'none';
+  msgArea.offsetHeight; // reflow
+  msgArea.style.animation = '';
+
+  msgArea.classList.add('exit');
+
+  setTimeout(() => {
+    current = idx;
+    const m = messages[current];
+
+    msgNumber.textContent = `Message Ni Ck ${String(current + 1).padStart(2, '0')}`;
+    msgText.innerHTML = m.text;
+    msgSub.textContent = m.sub;
+    counter.textContent = `${current + 1} / ${messages.length}`;
+
+    btnBack.disabled = current === 0;
+
+    updateDots();
+
+    // Reset animations
+    [msgNumber, msgText, msgSub].forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+    document.querySelector('.divider').style.animation = 'none';
+    document.querySelector('.divider').offsetHeight;
+    document.querySelector('.divider').style.animation = '';
+
+    msgArea.classList.remove('exit');
+    msgArea.classList.add('enter');
+
+    setTimeout(() => {
+      msgArea.classList.remove('enter');
+      transitioning = false;
+    }, 500);
+  }, 380);
+}
+
+function showEnd() {
+  messageView.style.animation = 'slideOut 0.4s ease forwards';
+  setTimeout(() => {
+    messageView.style.display = 'none';
+    endScreen.classList.add('visible');
+    document.querySelector('.progress').style.opacity = '0.3';
+  }, 380);
+}
+
+btnSkip.addEventListener('click', () => {
+  if (current < messages.length - 1) {
+    showMessage(current + 1);
+  } else {
+    showEnd();
+  }
+});
+
+btnBack.addEventListener('click', () => {
+  if (current > 0) showMessage(current - 1);
+});
+
+btnRestart.addEventListener('click', () => {
+  endScreen.classList.remove('visible');
+  messageView.style.display = '';
+  messageView.style.animation = '';
+  document.querySelector('.progress').style.opacity = '1';
+  showMessage(0);
+});
+
+// Particles
+const pContainer = document.getElementById('particles');
+for (let i = 0; i < 18; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 3 + 1;
+  p.style.cssText = `
+    width: ${size}px;
+    height: ${size}px;
+    left: ${Math.random() * 100}%;
+    animation-duration: ${Math.random() * 14 + 10}s;
+    animation-delay: ${Math.random() * 10}s;
+    opacity: 0;
+  `;
+  pContainer.appendChild(p);
+}
+
+// Init
+showMessage(0);
+</script>
+</body>
+</html>
